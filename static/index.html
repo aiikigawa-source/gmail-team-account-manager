@@ -1,36 +1,13 @@
 <!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#2563eb"><meta name="description" content="Kelola persiapan dan status akun tim secara aman.">
-  <link rel="manifest" href="/static/manifest.json"><link rel="stylesheet" href="/static/style.css">
-  <title>Gmail Team Account Manager</title>
-</head>
-<body>
-<header class="top"><div><span class="eyebrow">TEAM WORKSPACE</span><h1>Account Manager</h1><p>Kelola data dan progres pendaftaran tim.</p></div><button id="installBtn" class="ghost" hidden>Install PWA</button></header>
-<main>
-<section class="stats">
-  <article class="stat"><span>Total profil</span><strong id="total">0</strong></article>
-  <article class="stat"><span>Dalam proses</span><strong id="progress">0</strong></article>
-  <article class="stat"><span>Selesai</span><strong id="completed">0</strong></article>
-</section>
-<section class="panel">
-  <div class="section-head"><div><h2>Tambah profil</h2><p>Jangan masukkan password, OTP, atau kode pemulihan.</p></div></div>
-  <form id="profileForm">
-    <label>Nama lengkap<input name="full_name" required maxlength="120" placeholder="Nama anggota tim"></label>
-    <label>Ide username Gmail<input name="username_idea" maxlength="120" placeholder="username (opsional)"></label>
-    <div class="tools"><button type="button" id="suggestBtn" class="ghost">Buat ide username</button><button type="button" id="passwordBtn" class="ghost">Generate password</button></div>
-    <label>Status<select name="status"><option value="draft">Draft</option><option value="in_progress">Dalam proses</option><option value="verification_pending">Menunggu verifikasi</option><option value="completed">Selesai</option><option value="cancelled">Dibatalkan</option></select></label>
-    <label>Catatan<textarea name="notes" rows="2" maxlength="2000" placeholder="Catatan non-rahasia"></textarea></label>
-    <button class="primary" type="submit">Simpan profil</button>
-  </form><p id="message" role="status"></p><div id="generated" class="generated" hidden></div>
-</section>
-<section class="panel">
-  <div class="section-head"><div><h2>Daftar profil</h2><p>Perbarui status setelah proses resmi Google.</p></div><a class="button ghost" href="/api/export.csv">Export CSV</a></div>
-  <div id="profiles" class="profiles"></div>
-</section>
-<section class="notice"><strong>Pendaftaran resmi Google</strong><p>Pembuatan akun dan seluruh verifikasi dilakukan langsung oleh pengguna melalui Google. Aplikasi ini tidak mengotomatisasi signup atau melewati CAPTCHA/OTP.</p><a href="https://accounts.google.com/signup" target="_blank" rel="noopener noreferrer">Buka halaman pendaftaran Google ↗</a></section>
-</main>
-<footer>Gmail Team Account Manager · PWA</footer>
-<script src="/static/app.js" defer></script>
-</body></html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2563eb"><meta name="description" content="Workspace tim untuk asistensi pendaftaran akun."><link rel="manifest" href="/static/manifest.json"><link rel="stylesheet" href="/static/style.css"><title>Gmail Team Account Manager</title></head>
+<body><header class="top"><div><span class="eyebrow">TEAM WORKSPACE</span><h1>Gmail Team Account Manager</h1><p>Asistensi dan monitoring pendaftaran anggota tim.</p></div><button id="installBtn" class="ghost" hidden>Install PWA</button></header><main>
+<section id="loginPanel" class="panel narrow"><h2>Login petugas</h2><p>Masuk menggunakan akun yang dibuat administrator.</p><form id="loginForm"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Masuk</button></form><p id="loginMessage" role="status"></p><small>Admin awal dikonfigurasi melalui environment ADMIN_USERNAME dan ADMIN_PASSWORD di server.</small></section>
+<div id="appPanel" hidden><div class="toolbar"><div><strong id="whoami"></strong><span id="roleLabel" class="muted"></span></div><button id="logoutBtn" class="ghost">Keluar</button></div>
+<section class="stats"><article class="stat"><span>Total anggota</span><strong id="total">0</strong></article><article class="stat"><span>Dalam proses</span><strong id="progress">0</strong></article><article class="stat"><span>Selesai</span><strong id="completed">0</strong></article></section>
+<section class="panel"><div class="section-head"><div><h2>Tambah anggota</h2><p>Jangan simpan password, OTP, atau kode pemulihan.</p></div></div><form id="profileForm"><label>Nama lengkap<input name="full_name" required maxlength="120"></label><label>Ide username Gmail<input name="username_idea" maxlength="120"></label><div class="tools"><button type="button" id="suggestBtn" class="ghost">Buat ide username</button></div><label>Catatan non-rahasia<textarea name="notes" rows="2" maxlength="2000"></textarea></label><button class="primary">Simpan anggota</button></form><p id="message" role="status"></p><div id="generated" class="generated" hidden></div></section>
+<section class="panel"><div class="section-head"><div><h2>Impor anggota dari CSV</h2><p>Kolom wajib: full_name. Opsional: username_idea, notes.</p></div></div><div class="tools"><input id="csvFile" type="file" accept=".csv,text/csv"><button id="importBtn" class="ghost">Impor CSV</button></div><p id="importMessage" role="status"></p></section>
+<section class="panel"><div class="section-head"><div><h2>Daftar anggota & antrean</h2><p>Buat tugas assisted untuk memulai pendampingan manual.</p></div><a class="button ghost" href="/api/export.csv">Export CSV</a></div><div id="profiles" class="profiles"></div></section>
+<section class="panel"><div class="section-head"><div><h2>Tugas assisted</h2><p>Petugas membuka halaman Google dan pengguna menyelesaikan prosesnya sendiri.</p></div></div><div id="tasks" class="profiles"></div></section>
+<section id="adminPanel" class="panel" hidden><h2>Manajemen petugas</h2><p>Admin membuat akun Staff. Gunakan password sementara yang unik dan sampaikan melalui kanal aman.</p><form id="teamForm"><label>Username petugas<input name="username" required minlength="3"></label><label>Password sementara<input name="password" type="password" required minlength="12"></label><button class="primary">Buat akun Staff</button></form><p id="teamMessage" role="status"></p><div id="teamList"></div><h3>Audit aktivitas terbaru</h3><div id="auditList" class="audit"></div></section>
+<section class="notice"><strong>Pendaftaran resmi Google</strong><p>Aplikasi hanya menyiapkan data dan mencatat progres. Tidak ada auto-submit, auto-fill ke Google, CAPTCHA solver, OTP reader, atau bypass verifikasi.</p><a href="https://accounts.google.com/signup" target="_blank" rel="noopener noreferrer">Buka halaman pendaftaran Google ↗</a></section>
+</div></main><footer>Gmail Team Account Manager · Assisted mode</footer><script src="/static/app.js" defer></script></body></html>
