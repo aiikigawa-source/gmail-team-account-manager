@@ -18,4 +18,4 @@ $("#importBtn").addEventListener("click",async()=>{const file=$("#csvFile").file
 $("#teamForm").addEventListener("submit",async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));try{await api("/api/team",{method:"POST",body:JSON.stringify(data)});e.target.reset();message("#teamMessage","Akun Staff berhasil dibuat.");await refreshAdmin()}catch(err){message("#teamMessage",err.message)}});
 let installPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});$("#installBtn").addEventListener("click",async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null}});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("/static/sw.js").catch(()=>{});
-(async()=>{try{const r=await api("/api/auth/me");currentUser=r;showApp(r)}catch{$("#loginPanel").hidden=false}})();
+(async()=>{try{const r=await api("/api/auth/me");csrfToken=r.csrf_token||"";currentUser=r;showApp(r)}catch{$("#loginPanel").hidden=false}})();
